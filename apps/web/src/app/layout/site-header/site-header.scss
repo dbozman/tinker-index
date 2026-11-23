@@ -4,6 +4,8 @@
   z-index: 40;
   background: var(--color-brand-forest);
   color: var(--color-text-on-dark);
+  border-bottom: 1px solid rgb(209 244 127 / 55%);
+  box-shadow: 0 1px 0 rgb(209 244 127 / 18%);
 }
 
 .site-header__inner {
@@ -28,6 +30,11 @@
 
 .site-header__name {
   font-size: 1.05rem;
+  color: var(--color-text-on-dark);
+}
+
+.site-header__name-index {
+  color: var(--color-brand-lime);
 }
 
 .site-header__nav {
@@ -36,21 +43,30 @@
   gap: var(--space-5);
 }
 
-.site-header__nav a {
-  color: var(--color-text-muted-on-dark);
+.site-header__nav > a:not(.btn) {
+  color: var(--color-text-on-dark);
   text-decoration: none;
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--text-sm);
 }
 
-.site-header__nav a:hover,
-.site-header__nav a.is-active {
+.site-header__nav > a:not(.btn):hover,
+.site-header__nav > a:not(.btn).is-active {
   color: var(--color-brand-lime);
 }
 
 .site-header__cta {
   margin-left: var(--space-2);
+  border-color: rgb(144 169 149);
+  color: var(--color-text-on-dark);
+  background: transparent;
+}
+
+.site-header__cta:hover {
+  border-color: var(--color-brand-lime);
+  color: var(--color-brand-lime);
+  background: transparent;
 }
 
 .site-header__toggle {

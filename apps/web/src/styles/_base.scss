@@ -181,22 +181,6 @@ button {
   color: var(--color-danger);
 }
 
-.brand-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 1.65rem;
-  height: 1.65rem;
-  border-radius: 0.45rem;
-  background: var(--color-brand-lime);
-  color: var(--color-brand-forest);
-  flex-shrink: 0;
-}
-
-.brand-mark svg {
-  width: 0.85rem;
-  height: 0.85rem;
-}
-
 .brand-wordmark {
   font-family: var(--font-display);
   font-weight: 700;

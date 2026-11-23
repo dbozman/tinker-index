@@ -2,7 +2,11 @@
   <div class="site-header__inner container">
     <a class="site-header__brand" routerLink="/" (click)="closeMenu()">
       <app-brand-spark />
-      <span class="brand-wordmark site-header__name">TinkerIndex</span>
+      <span class="brand-wordmark site-header__name">
+        <span class="site-header__name-tinker">Tinker</span><span class="site-header__name-index"
+          >Index</span
+        >
+      </span>
     </a>
 
     <button
@@ -24,9 +28,9 @@
     >
       <a href="/#featured" (click)="closeMenu()">Discover</a>
       <a href="/#categories" (click)="closeMenu()">Categories</a>
-      <a routerLink="/about" routerLinkActive="is-active" (click)="closeMenu()">About</a>
-      <a class="site-header__cta btn btn--primary" href="/#featured" (click)="closeMenu()">
-        Explore builds
+      <a routerLink="/about" routerLinkActive="is-active" (click)="closeMenu()">Why Tinker</a>
+      <a class="site-header__cta btn btn--secondary-dark" href="/#featured" (click)="closeMenu()">
+        Explore projects
       </a>
     </nav>
   </div>
