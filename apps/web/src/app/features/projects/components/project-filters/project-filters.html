@@ -1,0 +1,170 @@
+<aside
+  id="catalog-filters-panel"
+  class="filters"
+  [class.filters--open]="drawerOpen()"
+  aria-label="Project filters"
+>
+  <div class="filters__mobile-bar">
+    <h2 class="filters__heading">Filter builds</h2>
+    <button
+      type="button"
+      class="filters__close btn btn--secondary-light"
+      (click)="closeDrawer.emit()"
+    >
+      Done
+    </button>
+  </div>
+
+  <form class="filters__search" role="search" (submit)="submitSearch($event)">
+    <label class="filters__label" for="catalog-search-input">Keyword search</label>
+    <div class="filters__search-row">
+      <input
+        id="catalog-search-input"
+        type="search"
+        name="q"
+        placeholder="e.g. ESP32, cabinet, solder..."
+        [value]="searchInput()"
+        (input)="onSearchInput($event)"
+      />
+      @if (searchInput()) {
+      <button
+        type="button"
+        class="filters__clear-input"
+        aria-label="Clear search text"
+        (click)="clearSearch()"
+      >
+        Clear
+      </button>
+      }
+      <button type="submit" class="btn btn--primary filters__search-btn">Search</button>
+    </div>
+  </form>
+
+  <div class="filters__group">
+    <label class="filters__label" for="catalog-sort-select">Sort order</label>
+    <select
+      id="catalog-sort-select"
+      class="filters__select"
+      [value]="state().sort"
+      (change)="onSortChange($event)"
+    >
+      @for (option of sortOptions; track option) {
+      <option [value]="option">{{ sortLabel(option) }}</option>
+      }
+    </select>
+  </div>
+
+  @if (categories().length > 0) {
+  <fieldset class="filters__group">
+    <legend class="filters__label">Category</legend>
+    <div class="filters__chips">
+      <button
+        type="button"
+        class="filter-chip"
+        [class.filter-chip--active]="state().category === null"
+        [attr.aria-pressed]="state().category === null"
+        (click)="selectCategory(null)"
+      >
+        All categories
+      </button>
+      @for (cat of categories(); track cat.slug) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.filter-chip--active]="state().category === cat.slug"
+        [attr.aria-pressed]="state().category === cat.slug"
+        (click)="selectCategory(cat.slug)"
+      >
+        {{ cat.name }}
+        <span class="filter-chip__count">{{ cat.publishedProjectCount }}</span>
+      </button>
+      }
+    </div>
+  </fieldset>
+  }
+
+  <fieldset class="filters__group">
+    <legend class="filters__label">Difficulty</legend>
+    <div class="filters__chips">
+      <button
+        type="button"
+        class="filter-chip"
+        [class.filter-chip--active]="state().difficulty === null"
+        [attr.aria-pressed]="state().difficulty === null"
+        (click)="selectDifficulty(null)"
+      >
+        Any skill
+      </button>
+      @for (diff of difficulties; track diff) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.filter-chip--active]="state().difficulty === diff"
+        [attr.aria-pressed]="state().difficulty === diff"
+        (click)="selectDifficulty(diff)"
+      >
+        {{ difficultyLabel(diff) }}
+      </button>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="filters__group">
+    <legend class="filters__label">Estimated budget</legend>
+    <div class="filters__chips">
+      @for (preset of costPresets; track preset.label) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.filter-chip--active]="state().maxCostCents === preset.value && state().minCostCents === null"
+        [attr.aria-pressed]="state().maxCostCents === preset.value && state().minCostCents === null"
+        (click)="selectMaxCost(preset.value)"
+      >
+        {{ preset.label }}
+      </button>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="filters__group">
+    <legend class="filters__label">Estimated time</legend>
+    <div class="filters__chips">
+      @for (preset of durationPresets; track preset.label) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.filter-chip--active]="state().maxMinutes === preset.value"
+        [attr.aria-pressed]="state().maxMinutes === preset.value"
+        (click)="selectMaxMinutes(preset.value)"
+      >
+        {{ preset.label }}
+      </button>
+      }
+    </div>
+  </fieldset>
+
+  @if (tools().length > 0) {
+  <fieldset class="filters__group">
+    <legend class="filters__label">Tools required (matches all selected)</legend>
+    <div class="filters__chips">
+      @for (tool of tools(); track tool.slug) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.filter-chip--active]="state().tools.includes(tool.slug)"
+        [attr.aria-pressed]="state().tools.includes(tool.slug)"
+        (click)="toggleTool(tool.slug)"
+      >
+        {{ tool.name }}
+      </button>
+      }
+    </div>
+  </fieldset>
+  } @if (activeFilterCount() > 0 || state().sort !== 'publishedAt_desc') {
+  <div class="filters__footer">
+    <button type="button" class="btn btn--secondary-light" (click)="resetAll.emit()">
+      Reset all filters
+    </button>
+  </div>
+  }
+</aside>

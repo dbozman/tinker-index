@@ -1,0 +1,104 @@
+<section class="catalog-intro" aria-labelledby="catalog-heading">
+  <div class="container">
+    <app-breadcrumbs [items]="breadcrumbs" tone="dark" />
+    <p class="catalog-intro__eyebrow">Project catalog</p>
+    <h1 id="catalog-heading">Find your kind of build</h1>
+    <p class="catalog-intro__lede">
+      Filter published DIY builds by craft area, difficulty, budget, time, and the tools already in
+      your shop.
+    </p>
+  </div>
+</section>
+
+<section class="section catalog-body" aria-label="Catalog browse and filters">
+  <div class="container">
+    <div class="catalog-toolbar">
+      <p class="catalog-toolbar__count" aria-live="polite">
+        @if (loading()) { Loading matching projects… } @else { {{ resultRangeLabel() }} }
+      </p>
+
+      <button
+        type="button"
+        class="btn btn--secondary-light catalog-toolbar__drawer-btn"
+        [attr.aria-expanded]="mobileFiltersOpen()"
+        aria-controls="catalog-filters-panel"
+        (click)="toggleMobileFilters()"
+      >
+        {{ mobileFiltersOpen() ? 'Hide filters' : 'Filters & search' }} @if (activePills().length >
+        0) {
+        <span class="catalog-toolbar__badge">{{ activePills().length }}</span>
+        }
+      </button>
+    </div>
+
+    @if (activePills().length > 0) {
+    <div class="active-filters" aria-label="Active filters">
+      @for (pill of activePills(); track pill.key) {
+      <button type="button" class="active-pill" (click)="pill.remove()">
+        <span>{{ pill.label }}</span>
+        <span aria-hidden="true">×</span>
+        <span class="sr-only">Remove filter</span>
+      </button>
+      }
+      <button type="button" class="active-filters__reset" (click)="resetFilters()">
+        Clear all
+      </button>
+    </div>
+    }
+
+    <div class="catalog-layout">
+      <app-project-filters
+        [state]="filterState()"
+        [categories]="categories()"
+        [tools]="tools()"
+        [drawerOpen]="mobileFiltersOpen()"
+        (stateChange)="applyState($event)"
+        (resetAll)="resetFilters()"
+        (closeDrawer)="mobileFiltersOpen.set(false)"
+      />
+
+      <div class="catalog-results">
+        @if (loading()) {
+        <div class="catalog-grid" aria-busy="true" aria-live="polite">
+          @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+          <div class="skeleton-card"></div>
+          }
+        </div>
+        } @else if (error()) {
+        <div class="status-banner status-banner--error" role="alert">
+          <p>{{ error() }}</p>
+          <button
+            type="button"
+            class="btn btn--secondary-light catalog-retry"
+            (click)="applyState(filterState())"
+          >
+            Try again
+          </button>
+        </div>
+        } @else if (projects().length === 0) {
+        <div class="empty-state">
+          <h2>No matching projects found</h2>
+          <p>
+            @if (hasActiveFilters()) { Try broadening your keyword, removing a tool requirement, or
+            resetting your active filters. } @else { No published projects are available right now.
+            }
+          </p>
+          @if (hasActiveFilters()) {
+          <button type="button" class="btn btn--primary" (click)="resetFilters()">
+            Reset all filters
+          </button>
+          }
+        </div>
+        } @else {
+        <div class="catalog-grid">
+          @for (project of projects(); track project.slug) {
+          <app-project-card [project]="project" />
+          }
+        </div>
+
+        <app-pagination [meta]="meta()" (pageChange)="onPageChange($event)" />
+        }
+      </div>
+    </div>
+  </div>
+</section>

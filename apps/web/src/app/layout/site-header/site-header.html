@@ -3,9 +3,8 @@
     <a class="site-header__brand" routerLink="/" (click)="closeMenu()">
       <app-brand-spark />
       <span class="brand-wordmark site-header__name">
-        <span class="site-header__name-tinker">Tinker</span><span class="site-header__name-index"
-          >Index</span
-        >
+        <span class="site-header__name-tinker">Tinker</span
+        ><span class="site-header__name-index">Index</span>
       </span>
     </a>
 
@@ -26,10 +25,14 @@
       [class.site-header__nav--open]="menuOpen()"
       aria-label="Primary"
     >
-      <a href="/#featured" (click)="closeMenu()">Discover</a>
-      <a href="/#categories" (click)="closeMenu()">Categories</a>
+      <a routerLink="/projects" routerLinkActive="is-active" (click)="closeMenu()">Discover</a>
+      <a routerLink="/categories" routerLinkActive="is-active" (click)="closeMenu()">Categories</a>
       <a routerLink="/about" routerLinkActive="is-active" (click)="closeMenu()">Why Tinker</a>
-      <a class="site-header__cta btn btn--secondary-dark" href="/#featured" (click)="closeMenu()">
+      <a
+        class="site-header__cta btn btn--secondary-dark"
+        routerLink="/projects"
+        (click)="closeMenu()"
+      >
         Explore projects
       </a>
     </nav>

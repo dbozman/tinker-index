@@ -89,6 +89,34 @@ export interface CategorySummary {
   publishedProjectCount: number;
 }
 
+export interface CategoryDetailResponse {
+  category: CategorySummary;
+  projects: PaginatedResponse<ProjectListItem>;
+}
+
+export interface ToolOption {
+  slug: string;
+  name: string;
+  publishedProjectCount: number;
+}
+
+export interface SitemapProjectEntry {
+  slug: string;
+  updatedAt: string;
+  publishedAt: string | null;
+  isDemo: boolean;
+}
+
+export interface SitemapCategoryEntry {
+  slug: string;
+  updatedAt: string;
+}
+
+export interface SitemapResponse {
+  projects: SitemapProjectEntry[];
+  categories: SitemapCategoryEntry[];
+}
+
 export interface PaginationMeta {
   page: number;
   pageSize: number;

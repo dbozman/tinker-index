@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import type { CategorySummary } from '@tinker-index/contracts';
 
 import { CategoryCard } from './category-card';
@@ -16,6 +17,7 @@ describe('CategoryCard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CategoryCard],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoryCard);
@@ -23,9 +25,11 @@ describe('CategoryCard', () => {
     await fixture.whenStable();
   });
 
-  it('renders name, description, and project count', () => {
+  it('renders name link, description, and project count', () => {
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.category-card__title')?.textContent).toContain('Electronics');
+    const link = el.querySelector<HTMLAnchorElement>('.category-card__link');
+    expect(link?.textContent).toContain('Electronics');
+    expect(link?.getAttribute('href')).toBe('/categories/electronics');
     expect(el.querySelector('.category-card__description')?.textContent).toContain('Circuits');
     expect(el.querySelector('.category-card__count')?.textContent).toContain('3 projects');
   });

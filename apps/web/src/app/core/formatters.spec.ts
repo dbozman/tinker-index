@@ -1,4 +1,11 @@
-import { formatCostCents, formatDifficulty, formatDurationMinutes } from './formatters';
+import {
+  formatCostCents,
+  formatDifficulty,
+  formatDurationMinutes,
+  formatProvenanceLabel,
+  formatPublishedDate,
+  sanitizeHttpUrl,
+} from './formatters';
 
 describe('formatters', () => {
   it('formats difficulty labels', () => {
@@ -17,5 +24,20 @@ describe('formatters', () => {
     expect(formatDurationMinutes(60)).toBe('1 hr');
     expect(formatDurationMinutes(90)).toBe('1h 30m');
     expect(formatDurationMinutes(null)).toBe('Not estimated');
+  });
+
+  it('formats provenance labels and published dates', () => {
+    expect(formatProvenanceLabel('SOURCE_VERIFIED')).toBe('Source verified');
+    expect(formatProvenanceLabel('AI_ESTIMATED')).toBe('AI estimated');
+    expect(formatProvenanceLabel('UNKNOWN')).toBe('Unknown provenance');
+    expect(formatPublishedDate('2026-10-03T12:00:00.000Z')).toBe('Oct 3, 2026');
+    expect(formatPublishedDate(null)).toBeNull();
+  });
+
+  it('sanitizes external URLs to http/https only', () => {
+    expect(sanitizeHttpUrl('https://example.com/guide')).toBe('https://example.com/guide');
+    expect(sanitizeHttpUrl('javascript:alert(1)')).toBeNull();
+    expect(sanitizeHttpUrl('data:text/html,hi')).toBeNull();
+    expect(sanitizeHttpUrl(null)).toBeNull();
   });
 });

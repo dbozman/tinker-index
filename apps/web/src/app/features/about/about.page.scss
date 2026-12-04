@@ -39,3 +39,9 @@
   color: var(--color-text-secondary);
   font-size: var(--text-lg);
 }
+
+.about__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

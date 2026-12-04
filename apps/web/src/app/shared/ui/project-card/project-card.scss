@@ -4,6 +4,7 @@
 }
 
 .project-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -14,72 +15,25 @@
   box-shadow: var(--shadow-card);
   transition:
     transform var(--transition-med),
-    box-shadow var(--transition-med);
+    box-shadow var(--transition-med),
+    border-color var(--transition-fast);
+}
+
+.project-card:focus-within {
+  outline: 2px solid var(--color-focus-on-light);
+  outline-offset: 3px;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .project-card:hover {
     transform: translateY(-3px);
     box-shadow: var(--shadow-card-hover);
+    border-color: color-mix(in srgb, var(--color-accent-green) 40%, white);
   }
 }
 
 .project-card__media {
-  position: relative;
   aspect-ratio: 16 / 10;
-  background:
-    radial-gradient(circle at 70% 30%, rgb(209 244 127 / 35%), transparent 45%),
-    linear-gradient(145deg, var(--color-brand-forest) 0%, var(--color-brand-forest-raised) 55%, #2a4a35 100%);
-  overflow: hidden;
-}
-
-.project-card__media[data-category='electronics'] {
-  background:
-    radial-gradient(circle at 70% 30%, rgb(209 244 127 / 30%), transparent 45%),
-    linear-gradient(145deg, #102018, #1d3a2c 60%, #3d6b4a);
-}
-
-.project-card__media[data-category='woodworking'] {
-  background:
-    radial-gradient(circle at 70% 30%, rgb(209 244 127 / 22%), transparent 45%),
-    linear-gradient(145deg, #1a2418, #3a4a2e 55%, #6b7a4a);
-}
-
-.project-card__media[data-category='3d-printing'] {
-  background:
-    radial-gradient(circle at 70% 30%, rgb(209 244 127 / 28%), transparent 45%),
-    linear-gradient(145deg, #14231c, #243830 50%, #4a6b55);
-}
-
-.project-card__media[data-category='cnc-machining'] {
-  background:
-    radial-gradient(circle at 70% 30%, rgb(209 244 127 / 20%), transparent 45%),
-    linear-gradient(145deg, #18241c, #2f3d34 55%, #5a6b5e);
-}
-
-.project-card__media[data-category='robotics'] {
-  background:
-    radial-gradient(circle at 70% 30%, rgb(209 244 127 / 32%), transparent 45%),
-    linear-gradient(145deg, #101c16, #1f3328 50%, #3f6a4c);
-}
-
-.project-card__media[data-category='home-improvement'] {
-  background:
-    radial-gradient(circle at 70% 30%, rgb(209 244 127 / 24%), transparent 45%),
-    linear-gradient(145deg, #16221a, #2d4032 55%, #5f8058);
-}
-
-.project-card__motif {
-  position: absolute;
-  inset: 14% 12% auto auto;
-  width: 38%;
-  aspect-ratio: 1;
-  border: 2px solid rgb(209 244 127 / 45%);
-  border-radius: 0.85rem 0.25rem;
-  transform: rotate(16deg);
-  background:
-    linear-gradient(90deg, transparent 46%, rgb(209 244 127 / 45%) 46% 54%, transparent 54%),
-    linear-gradient(0deg, transparent 46%, rgb(209 244 127 / 45%) 46% 54%, transparent 54%);
 }
 
 .project-card__body {
@@ -123,6 +77,25 @@
 .project-card__title {
   margin: 0;
   font-size: 1.3125rem;
+}
+
+.project-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-card__link:hover {
+  color: var(--color-brand-forest);
+}
+
+.project-card__link:focus-visible {
+  outline: none;
+}
+
+.project-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .project-card__summary {

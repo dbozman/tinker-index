@@ -1,0 +1,26 @@
+.provenance-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  background: var(--color-surface-tag);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.provenance-badge[data-provenance='SOURCE_VERIFIED'] {
+  background: color-mix(in srgb, var(--color-success) 10%, white);
+  border-color: color-mix(in srgb, var(--color-success) 30%, white);
+  color: var(--color-success);
+}
+
+.provenance-badge[data-provenance='AI_ESTIMATED'] {
+  background: color-mix(in srgb, var(--color-warning) 10%, white);
+  border-color: color-mix(in srgb, var(--color-warning) 30%, white);
+  color: var(--color-warning);
+}

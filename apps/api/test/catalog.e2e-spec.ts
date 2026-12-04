@@ -146,5 +146,49 @@ describe.runIf(runIntegration)('Catalog API (e2e)', () => {
       .get('/api/v1/search')
       .query({ difficulty: 'IMPOSSIBLE' })
       .expect(400);
+
+    await request(app.getHttpServer())
+      .get('/api/v1/seo/sitemap')
+      .query({ includeDemo: 'invalid' })
+      .expect(400);
+  });
+
+  it('lists tools with published project counts only', async () => {
+    const response = await request(app.getHttpServer()).get('/api/v1/tools').expect(200);
+    expect(Array.isArray(response.body)).toBe(true);
+    expect(response.body.length).toBeGreaterThanOrEqual(8);
+    const printer = response.body.find((tool: { slug: string }) => tool.slug === '3d-printer');
+    expect(printer).toBeTruthy();
+    expect(printer.publishedProjectCount).toBeGreaterThan(0);
+  });
+
+  it('excludes demo records from seo sitemap by default and supports includeDemo=true', async () => {
+    const defaultResponse = await request(app.getHttpServer())
+      .get('/api/v1/seo/sitemap')
+      .expect(200);
+    expect(defaultResponse.body.projects).toEqual([]);
+    expect(defaultResponse.body.categories).toEqual([]);
+
+    const explicitFalse = await request(app.getHttpServer())
+      .get('/api/v1/seo/sitemap')
+      .query({ includeDemo: 'false' })
+      .expect(200);
+    expect(explicitFalse.body.projects).toEqual([]);
+
+    const withDemo = await request(app.getHttpServer())
+      .get('/api/v1/seo/sitemap')
+      .query({ includeDemo: 'true' })
+      .expect(200);
+    expect(withDemo.body.projects.length).toBeGreaterThanOrEqual(14);
+    expect(withDemo.body.categories.length).toBeGreaterThanOrEqual(6);
+    expect(
+      withDemo.body.projects.some(
+        (entry: { slug: string }) => entry.slug === 'demo-draft-router-table-fence',
+      ),
+    ).toBe(false);
+    for (const entry of withDemo.body.projects) {
+      expect(typeof entry.updatedAt).toBe('string');
+      expect(new Date(entry.updatedAt).toISOString()).toBe(entry.updatedAt);
+    }
   });
 });

@@ -20,8 +20,8 @@ describe('SiteHeader', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.site-header__name')?.textContent).toContain('Tinker');
     expect(el.querySelector('.site-header__name')?.textContent).toContain('Index');
-    expect(el.querySelector('a[href="/#featured"]')?.textContent).toContain('Discover');
-    expect(el.querySelector('a[href="/#categories"]')?.textContent).toContain('Categories');
+    expect(el.querySelector('a[href="/projects"]')?.textContent).toContain('Discover');
+    expect(el.querySelector('a[href="/categories"]')?.textContent).toContain('Categories');
     expect(el.querySelector('a[href="/about"]')?.textContent).toContain('Why Tinker');
     expect(el.textContent).toContain('Explore projects');
   });

@@ -4,19 +4,19 @@ Phased milestones derived from [`architecture.md`](architecture.md) §16 and the
 
 ## Milestone overview
 
-| ID | Name | Acceptance |
-|---|---|---|
-| M1 | Repository foundation | `pnpm install`, lint, typecheck, test, and build succeed; stub apps start |
-| M2a | Database + health | Prisma migrations apply; `/health` and `/health/ready` report DB status |
-| M2b | Catalog API | Seeded projects/categories returned from public GET APIs (complete) |
-| M3a | Design + home | Local home renders via SSR with catalog content (complete) |
-| M3b | Public catalog UX | Browse, detail, categories, search/filter + SEO metadata |
-| M4a | Admin auth | Administrator can sign in (provider ADR first) |
-| M4b | Editorial workflow | Review, approve/reject/publish |
-| M5a | Agent intake | Authenticated Hermes discovery submission + dedupe |
-| M5b | Jobs + AI evaluation | DB-backed jobs produce reviewable drafts |
-| M6 | Production deploy | Railway + Cloudflare + R2 + CI/CD live |
-| M7 | Catalog launch | 50–150 curated published projects |
+| ID  | Name                  | Acceptance                                                                |
+| --- | --------------------- | ------------------------------------------------------------------------- |
+| M1  | Repository foundation | `pnpm install`, lint, typecheck, test, and build succeed; stub apps start |
+| M2a | Database + health     | Prisma migrations apply; `/health` and `/health/ready` report DB status   |
+| M2b | Catalog API           | Seeded projects/categories returned from public GET APIs (complete)       |
+| M3a | Design + home         | Local home renders via SSR with catalog content (complete)                |
+| M3b | Public catalog UX     | Browse, detail, categories, search/filter + SEO metadata (complete)       |
+| M4a | Admin auth            | Administrator can sign in (provider ADR first)                            |
+| M4b | Editorial workflow    | Review, approve/reject/publish                                            |
+| M5a | Agent intake          | Authenticated Hermes discovery submission + dedupe                        |
+| M5b | Jobs + AI evaluation  | DB-backed jobs produce reviewable drafts                                  |
+| M6  | Production deploy     | Railway + Cloudflare + R2 + CI/CD live                                    |
+| M7  | Catalog launch        | 50–150 curated published projects                                         |
 
 ## Milestone 1 — Repository foundation (complete)
 
@@ -153,4 +153,32 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 API_BASE_URL=http://localhost:3000/api/v1 node apps/web/dist/web/server/server.mjs
 # curl -s http://localhost:4000 | grep -E 'Discover your next project|demo-|Electronics'
 # curl -s http://localhost:4000/about | grep -E 'About|Tinker Index'
+```
+
+## Milestone 3b — Public catalog UX & SEO (complete)
+
+### In scope
+
+- Unified `/projects` catalog browse, keyword search, multi-facet filtering (`category`, `difficulty`, budget presets, duration presets, multi-select `tools` AND filter), sorting, pagination, URL state sync, and mobile filter drawer
+- Project detail `/projects/:slug` with breadcrumbs, authorized/sanitized links & image handling, provenance badges, tools/materials/tags, creator & original source attribution, related projects, and demo exclusion (`noindex, nofollow` + JSON-LD suppression)
+- Category directory `/categories` and canonical category landing pages `/categories/:slug` with pagination and sibling category links
+- Semantic `NotFoundPage` (`**` and inline 404s) returning true HTTP `404` and `noindex, nofollow`; graceful `503` SSR handling when the API is unavailable
+- Read-only `GET /api/v1/tools` and `GET /api/v1/seo/sitemap` endpoints + `CategoryDetailResponse`, `ToolOption`, `SitemapResponse` shared contracts
+- Dynamic `/robots.txt` and `/sitemap.xml` Express handlers in `apps/web/src/server.ts`
+- Runtime indexing gate (`ALLOW_INDEXING=true` + strict `PUBLIC_SITE_URL` `https://` public-host validation, fail-safe default `noindex, nofollow`), synchronized `<meta name="robots">` and `X-Robots-Tag` headers, Schema.org JSON-LD (`WebSite`, `Organization`, `CollectionPage`, `CreativeWork`, `BreadcrumbList`)
+- Deployment-ready split SSR/browser API origins (`API_INTERNAL_URL` vs `PUBLIC_API_BASE_URL`) with Angular 21 `HTTP_TRANSFER_CACHE_ORIGIN_MAP` and zero duplicate hydration fetches
+
+### Out of scope
+
+- Admin UI / authentication (M4)
+- Publishing workflows, Hermes intake, AI evaluation jobs (M4b/M5)
+- Visitor accounts, recommendations, R2 media upload, ads/affiliates, Railway production deploy
+
+### Verification
+
+```bash
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e && pnpm build
+PORT=3000 node apps/api/dist/main.js
+PORT=4000 API_INTERNAL_URL=http://127.0.0.1:3000/api/v1 PUBLIC_API_BASE_URL=http://localhost:3000/api/v1 node apps/web/dist/web/server/server.mjs
+# Verify HTTP status, X-Robots-Tag, <meta name="robots">, canonicals, JSON-LD, /robots.txt, /sitemap.xml, and zero duplicate hydration requests
 ```

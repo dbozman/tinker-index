@@ -1,0 +1,36 @@
+<section class="categories-intro" aria-labelledby="categories-dir-heading">
+  <div class="container">
+    <app-breadcrumbs [items]="breadcrumbs" tone="dark" />
+    <p class="categories-intro__eyebrow">Craft directory</p>
+    <h1 id="categories-dir-heading">Explore project categories</h1>
+    <p class="categories-intro__lede">
+      Pick a discipline to browse published builds, or jump to the full catalog to filter by tool,
+      budget, and time.
+    </p>
+    <div class="categories-intro__actions">
+      <a class="btn btn--primary" routerLink="/projects">Browse all projects</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-label="Category list">
+  <div class="container">
+    @if (loading()) {
+    <div class="categories-grid" aria-busy="true" aria-live="polite">
+      @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+      <div class="skeleton-card"></div>
+      }
+    </div>
+    } @else if (error()) {
+    <p class="status-banner status-banner--error" role="alert">{{ error() }}</p>
+    } @else if (categories().length === 0) {
+    <p class="status-banner">No categories are available yet.</p>
+    } @else {
+    <div class="categories-grid">
+      @for (category of categories(); track category.slug) {
+      <app-category-card [category]="category" />
+      }
+    </div>
+    }
+  </div>
+</section>

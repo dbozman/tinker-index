@@ -3,44 +3,46 @@
   <div class="hero__grid container">
     <div class="hero__copy">
       <p class="hero__eyebrow">Maker discovery</p>
-      <h1 id="home-hero-heading">
-        Discover your next <span class="hero__accent">project.</span>
-      </h1>
+      <h1 id="home-hero-heading">Discover your next <span class="hero__accent">project.</span></h1>
       <p class="hero__lede">
         Find builds across electronics, woodworking, 3D printing, robotics, CNC machining, and home
         improvement—shaped by the skills, tools, time, and budget you already have.
       </p>
       <div class="hero__actions">
-        <a class="btn btn--primary" href="#featured">Explore featured projects</a>
-        <a class="btn btn--secondary-dark" href="#categories">Browse categories</a>
+        <a class="btn btn--primary" routerLink="/projects">Explore projects</a>
+        <a class="btn btn--secondary-dark" routerLink="/categories">Browse categories</a>
       </div>
     </div>
 
     <aside class="hero__feature" aria-label="Featured project preview">
       @if (featuredHighlight(); as highlight) {
-        <p class="hero__feature-label">Featured build</p>
-        <p class="hero__feature-category">{{ highlight.category.name }}</p>
-        <p class="hero__feature-title">{{ highlight.title }}</p>
-        <p class="hero__feature-summary">{{ highlight.summary }}</p>
-        <ul class="hero__feature-chips">
-          <li>{{ highlightDifficulty(highlight) }}</li>
-          <li>{{ highlightCost(highlight) }}</li>
-          <li>{{ highlightDuration(highlight) }}</li>
-        </ul>
+      <p class="hero__feature-label">Featured build</p>
+      <p class="hero__feature-category">{{ highlight.category.name }}</p>
+      <p class="hero__feature-title">
+        <a class="hero__feature-link" [routerLink]="['/projects', highlight.slug]">
+          {{ highlight.title }}
+        </a>
+      </p>
+      <p class="hero__feature-summary">{{ highlight.summary }}</p>
+      <ul class="hero__feature-chips">
+        <li>{{ highlightDifficulty(highlight) }}</li>
+        <li>{{ highlightCost(highlight) }}</li>
+        <li>{{ highlightDuration(highlight) }}</li>
+      </ul>
       } @else {
-        <div class="hero__feature-placeholder" aria-hidden="true">
-          <svg viewBox="0 0 240 180" role="presentation" focusable="false">
-            <rect width="240" height="180" rx="18" fill="#1A3023" />
-            <path
-              d="M48 118h144M72 62h96M120 42v76"
-              stroke="#D1F47F"
-              stroke-width="4"
-              stroke-linecap="round"
-            />
-            <circle cx="170" cy="58" r="18" fill="none" stroke="#D1F47F" stroke-width="3" />
-          </svg>
-          <p>Get curious. Get building.</p>
-        </div>
+      <div class="hero__feature-placeholder" aria-hidden="true">
+        <svg viewBox="0 0 240 180" role="presentation" focusable="false">
+          <rect width="240" height="180" rx="18" fill="#1A3023" />
+          <path
+            d="M48 118h144M72 62h96M120 42v76"
+            stroke="#D1F47F"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+          <circle cx="170" cy="58" r="18" fill="none" stroke="#D1F47F" stroke-width="3" />
+        </svg>
+        <p>Get curious. Get building.</p>
+      </div>
       }
     </aside>
   </div>
@@ -48,60 +50,66 @@
 
 <section id="categories" class="section section--surface" aria-labelledby="categories-heading">
   <div class="container">
-    <header class="section__header">
-      <p class="section__eyebrow">Explore categories</p>
-      <h2 id="categories-heading">What do you want to make?</h2>
-      <p class="section__lede">
-        Start from the craft you care about. Category pages arrive in a later milestone.
-      </p>
-    </header>
+    <div class="section__bar">
+      <header class="section__header">
+        <p class="section__eyebrow">Explore categories</p>
+        <h2 id="categories-heading">What do you want to make?</h2>
+        <p class="section__lede">
+          Start from the craft you care about and jump straight into published builds.
+        </p>
+      </header>
+      <a class="section__more" routerLink="/categories">All categories</a>
+    </div>
 
     @if (categoriesLoading()) {
-      <div class="category-grid" aria-busy="true">
-        @for (n of [1, 2, 3, 4, 5, 6]; track n) {
-          <div class="skeleton-card skeleton-card--short"></div>
-        }
-      </div>
+    <div class="category-grid" aria-busy="true">
+      @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+      <div class="skeleton-card skeleton-card--short"></div>
+      }
+    </div>
     } @else if (categoriesError()) {
-      <p class="status-banner status-banner--error" role="alert">{{ categoriesError() }}</p>
+    <p class="status-banner status-banner--error" role="alert">{{ categoriesError() }}</p>
     } @else if (categories().length === 0) {
-      <p class="status-banner">Categories will appear once the catalog is seeded.</p>
+    <p class="status-banner">Categories will appear once the catalog is seeded.</p>
     } @else {
-      <div class="category-grid">
-        @for (category of categories(); track category.slug) {
-          <app-category-card [category]="category" />
-        }
-      </div>
+    <div class="category-grid">
+      @for (category of categories(); track category.slug) {
+      <app-category-card [category]="category" />
+      }
+    </div>
     }
   </div>
 </section>
 
 <section id="featured" class="section" aria-labelledby="featured-heading">
   <div class="container">
-    <header class="section__header">
-      <p class="section__eyebrow">Featured projects</p>
-      <h2 id="featured-heading">Find your kind of build</h2>
-      <p class="section__lede">
-        A sample of published projects from the catalog. Detail pages arrive in a later milestone.
-      </p>
-    </header>
+    <div class="section__bar">
+      <header class="section__header">
+        <p class="section__eyebrow">Featured projects</p>
+        <h2 id="featured-heading">Find your kind of build</h2>
+        <p class="section__lede">
+          Published projects with difficulty, cost, time, and tool requirements up front.
+        </p>
+      </header>
+      <a class="section__more" routerLink="/projects">Browse full catalog</a>
+    </div>
 
     @if (projectsLoading()) {
-      <div class="card-grid" aria-busy="true" aria-live="polite">
-        @for (n of [1, 2, 3, 4, 5, 6]; track n) {
-          <div class="skeleton-card"></div>
-        }
-      </div>
+    <div class="card-grid" aria-busy="true" aria-live="polite">
+      @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+      <div class="skeleton-card"></div>
+      }
+    </div>
     } @else if (projectsError()) {
-      <p class="status-banner status-banner--error" role="alert">{{ projectsError() }}</p>
+    <p class="status-banner status-banner--error" role="alert">{{ projectsError() }}</p>
     } @else if (projects().length === 0) {
-      <p class="status-banner">No published projects are available yet.</p>
+    <p class="status-banner">No published projects are available yet.</p>
     } @else {
-      <div class="card-grid">
-        @for (project of projects(); track project.slug) {
-          <app-project-card [project]="project" />
-        }
-      </div>
+    <div class="card-grid">
+      @for (project of projects(); track project.slug) {
+      <app-project-card [project]="project" />
+      }
+    </div>
     }
   </div>
 </section>
@@ -140,12 +148,12 @@
       <p class="callout__eyebrow">Ready when you are</p>
       <h2 id="callout-heading">Get curious. Get building.</h2>
       <p class="callout__lede">
-        Explore featured projects or start from a category that matches how you like to make.
+        Filter the full catalog by tools, budget, and time, or browse builds by category.
       </p>
     </div>
     <div class="callout__actions">
-      <a class="btn btn--primary" href="#featured">View featured projects</a>
-      <a class="btn btn--secondary-dark" href="#categories">Browse categories</a>
+      <a class="btn btn--primary" routerLink="/projects">Browse all projects</a>
+      <a class="btn btn--secondary-dark" routerLink="/categories">Browse categories</a>
     </div>
   </div>
 </section>
