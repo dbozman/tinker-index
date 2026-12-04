@@ -1,0 +1,664 @@
+# Tinker Index — Milestone 3b: Public Catalog UX & SEO
+
+## Your Role
+
+Act as a senior Angular architect, frontend developer, UX designer, and technical SEO engineer.
+
+You are implementing **Milestone 3b — Public Catalog UX** for Tinker Index.
+
+Milestones 1, 2a, 2b, and 3a are complete.
+
+The current frontend follows the approved **Maker Discovery** design system.
+
+**IMPORTANT: You are in Cursor Plan Mode. Do not modify application files or generate implementation code until I approve your implementation plan.**
+
+---
+
+## 1. Review Existing Architecture
+
+Before creating your plan, thoroughly inspect:
+
+- `AGENTS.md`
+- `docs/architecture.md`
+- `docs/implementation-plan.md`
+- `docs/style-guide.md`
+- `docs/catalog-api.md`
+- `docs/coding-conventions.md`
+- `docs/versions.md`
+- Existing Angular application in `apps/web`
+- Existing NestJS catalog modules in `apps/api`
+- Shared contracts in `packages/contracts`
+- Existing SSR and SEO configuration
+- Existing tests and CI configuration
+
+Follow established architectural decisions.
+
+Do not introduce new frameworks, UI libraries, infrastructure, or services unless there is a compelling, documented reason.
+
+## 2. Milestone Objective
+
+Transform Tinker Index from a homepage with featured projects into a fully navigable DIY project discovery website.
+
+Visitors must be able to:
+
+1. Browse projects.
+2. Search for projects.
+3. Filter by category, difficulty, estimated cost, build time, and available tools.
+4. Sort and paginate results.
+5. Browse categories.
+6. Open individual project profiles.
+7. View original project analysis, estimates, materials, tools, and attribution.
+8. Follow links to original creator instructions.
+
+The implementation must preserve excellent SEO, accessibility, responsive design, and performance.
+
+This milestone implements public read-only functionality.
+
+It does not introduce administrative features, authentication, AI agents, or publishing workflows.
+
+---
+
+## 3. Design Requirements
+
+**The approved visual identity is Maker Discovery.**
+
+Follow `docs/style-guide.md` as the authoritative visual specification.
+
+Use:
+
+- Forest-green branding
+- Signal-lime accents
+- Light catalog and content surfaces
+- Space Grotesk headlines
+- Manrope body typography
+- DM Mono labels where appropriate
+- Existing SCSS tokens and shared components
+
+The catalog should feel like a polished consumer discovery platform.
+
+Prioritize usability and readability.
+
+Do not recreate or replace the design system.
+
+Extend existing components where appropriate.
+
+Preserve the distinctive visual personality without making browsing pages unnecessarily dark or visually overwhelming.
+
+## 4. Public Routes
+
+Implement the following routes.
+
+### `/projects`
+
+Main project catalog and discovery page.
+
+### `/projects/:slug`
+
+Individual project profile.
+
+Example:
+
+`/projects/demo-led-shelf-lighting`
+
+### `/categories`
+
+Browse available project categories.
+
+### `/categories/:slug`
+
+Category-specific project listing.
+
+Example:
+
+`/categories/electronics`
+
+### Search behavior
+
+Prefer using `/projects` with URL query parameters rather than introducing a separate search page unless the existing architecture provides a compelling reason.
+
+Examples:
+
+- `/projects?q=arduino`
+- `/projects?category=electronics`
+- `/projects?difficulty=BEGINNER`
+- `/projects?maxCostCents=5000`
+- `/projects?maxMinutes=180`
+- `/projects?tools=3d-printer`
+
+Search, filters, sorting, and pagination must be reflected in shareable URLs.
+
+Browser back and forward navigation must work correctly.
+
+Avoid introducing redundant routes or competing URL conventions.
+
+## 5. Project Catalog Page
+
+Implement a polished catalog interface.
+
+### Required elements
+
+- Page heading and introduction
+- Keyword search
+- Category filtering
+- Difficulty filtering
+- Minimum/maximum estimated cost filtering
+- Maximum estimated build time filtering
+- Required tools filtering
+- Sorting
+- Pagination
+- Result count
+- Clear/reset filters
+- Project cards
+- Loading, empty, and error states
+
+Use the existing `ProjectCard` component where practical.
+
+### Filtering behavior
+
+Requirements:
+
+- Multiple supported filters can be combined.
+- Filters update the URL.
+- URLs can be bookmarked and shared.
+- Loading a filtered URL directly restores the selected controls.
+- Browser history behaves correctly.
+- Empty results are handled gracefully.
+- Invalid query parameters do not crash the page.
+
+Prefer accessible native controls enhanced with the Maker Discovery styling.
+
+Avoid implementing a complex filter framework.
+
+### Mobile experience
+
+The catalog must work comfortably on mobile devices.
+
+Evaluate an accessible mobile filter panel or drawer if necessary.
+
+Do not allow the filter interface to overwhelm the project grid.
+
+## 6. Project Detail Pages
+
+Create individual project pages using the existing API:
+
+`GET /api/v1/projects/:slug`
+
+### Required content
+
+Each page should present:
+
+- Project title
+- Category
+- Original editorial summary
+- Original project analysis/description
+- Difficulty
+- Estimated cost
+- Estimated build time
+- Required tools
+- Required materials
+- Creator information when available
+- Source attribution
+- Prominent link to original instructions
+- Appropriate project imagery or branded placeholder
+
+### Important editorial requirements
+
+Tinker Index is a discovery and analysis platform.
+
+It does not reproduce complete third-party project instructions.
+
+The original creator must receive clear attribution.
+
+The source link must be easy to find.
+
+Never imply that Tinker Index created a third-party project.
+
+### AI evaluation provenance
+
+The database distinguishes:
+
+- `SOURCE_VERIFIED`
+- `AI_ESTIMATED`
+- `UNKNOWN`
+
+The user interface must preserve these distinctions.
+
+Do not present AI estimates as verified facts.
+
+Use understandable labels or explanations where appropriate.
+
+Handle missing estimates gracefully.
+
+### Media handling
+
+Use existing media fields when available.
+
+Do not automatically download, proxy, or hotlink third-party images.
+
+Only display images that are explicitly authorized for reuse.
+
+Use branded placeholders otherwise.
+
+Do not introduce Cloudflare R2 during this milestone.
+
+### Navigation
+
+Include:
+
+- Breadcrumb navigation
+- Category link
+- Back-to-catalog navigation
+- Related projects if they can be supported efficiently using existing APIs
+
+Avoid introducing a new recommendation system.
+
+## 7. Category Pages
+
+Implement:
+
+`GET /api/v1/categories`
+
+and
+
+`GET /api/v1/categories/:slug`
+
+### Category directory
+
+Display:
+
+- Category name
+- Description
+- Published project count
+- Category navigation
+
+### Individual category pages
+
+Display:
+
+- Category heading
+- Original category description
+- Published projects
+- Project count
+- Sorting and pagination
+- Useful filtering where supported
+- Breadcrumb navigation
+
+Reuse catalog components and services instead of duplicating behavior.
+
+Category pages must be individually indexable and server-rendered.
+
+## 8. Homepage Integration
+
+Update existing homepage navigation and calls to action.
+
+Requirements:
+
+- Discover links to `/projects`.
+- Categories links to `/categories`.
+- Featured project cards link to their detail pages.
+- Category cards link to category pages.
+- Navigation works correctly on desktop and mobile.
+
+Remove temporary messaging about pages arriving in future milestones.
+
+Preserve the homepage design, data loading, and SSR behavior.
+
+Do not unnecessarily redesign existing homepage sections.
+
+## 9. API Integration
+
+Reuse existing NestJS public endpoints:
+
+- `GET /api/v1/projects`
+- `GET /api/v1/projects/:slug`
+- `GET /api/v1/categories`
+- `GET /api/v1/categories/:slug`
+- `GET /api/v1/search`
+
+Use shared contracts from `packages/contracts`.
+
+Extend existing Angular API services rather than creating competing implementations.
+
+Maintain:
+
+- Strong typing
+- Clear error handling
+- Pagination bounds
+- Stable sorting
+- Safe query parameter construction
+- Appropriate request cancellation when filters change
+
+Do not modify the backend unless an existing API limitation prevents an essential requirement.
+
+If an endpoint is missing required information—for example, the list of available tools for the filter—identify the limitation in the implementation plan.
+
+Recommend the smallest appropriate API addition.
+
+Do not introduce a separate search engine.
+
+PostgreSQL full-text search remains the MVP solution.
+
+## 10. Angular Rendering Architecture
+
+SEO is a primary business requirement.
+
+Use Angular 21's supported rendering capabilities.
+
+### Rendering requirements
+
+- Homepage remains server-rendered.
+- Project detail pages use SSR.
+- Category detail pages use SSR.
+- Public catalog pages render useful content into the initial HTML.
+- The `/about` page retains appropriate prerendering.
+- Angular hydration works correctly.
+- Avoid unnecessary duplicate client requests after hydration.
+
+Do not prerender every project during the application build.
+
+The catalog will eventually contain thousands of projects.
+
+Builds must not require every project to be fetched from the database.
+
+Preserve the existing separation between frontend and backend.
+
+The public website must remain independent of Hermes.
+
+### Error handling
+
+Ensure appropriate HTTP behavior for:
+
+- Unknown project slugs
+- Unknown categories
+- Unpublished projects
+- Temporarily unavailable APIs
+
+A missing or unpublished project must not produce an indexable HTTP 200 page that merely displays a “Not found” message.
+
+Confirm actual HTTP status codes from SSR responses.
+
+## 11. SEO Implementation
+
+This section is especially important.
+
+Tinker Index's business model depends heavily on organic search traffic.
+
+### Project pages
+
+Every published project must support:
+
+- Unique title
+- Unique meta description
+- Canonical URL
+- Open Graph metadata
+- Appropriate social sharing metadata
+- Proper H1
+- Crawlable project content
+- Breadcrumb navigation
+- Structured data where appropriate
+
+Example canonical URL:
+
+`https://tinkerindex.io/projects/example-project`
+
+### Category pages
+
+Every category must support:
+
+- Unique title and description
+- Canonical URL
+- Crawlable introduction
+- Relevant project listings
+- Breadcrumbs
+- Appropriate structured data
+
+### Structured data
+
+Evaluate appropriate Schema.org types such as:
+
+- `WebSite`
+- `CollectionPage`
+- `BreadcrumbList`
+- `CreativeWork`
+
+Use only types justified by the actual page content.
+
+Do not automatically label project pages as `HowTo` when Tinker Index does not provide complete instructions.
+
+Do not invent ratings, review counts, prices, authorship, or other structured data.
+
+### Search and filtering URLs
+
+Define a deliberate indexing strategy.
+
+Recommendation:
+
+- Index canonical project pages.
+- Index canonical category pages.
+- Index the primary catalog page.
+- Avoid indexing arbitrary combinations of search and filter parameters.
+- Prevent duplicate content and uncontrolled crawl-space growth.
+
+Explain the recommended canonical/noindex behavior in the implementation plan.
+
+### Sitemap
+
+Implement a maintainable XML sitemap strategy for published, indexable URLs.
+
+It should support:
+
+- Homepage
+- Project catalog
+- Category directory
+- Published project pages
+- Published category pages
+- Appropriate stable informational pages
+
+Do not include:
+
+- Drafts
+- Rejected projects
+- Archived projects
+- Unknown project URLs
+- Arbitrary search/filter combinations
+
+Fictional demo records must not enter production sitemaps or become indexed as real projects.
+
+Do not make the sitemap depend on a developer's laptop or Mac mini being online during an Angular build.
+
+### Robots
+
+Maintain appropriate robots behavior for production and nonproduction environments.
+
+Do not accidentally allow development or staging environments to be indexed.
+
+## 12. Performance
+
+Prioritize Core Web Vitals.
+
+Requirements:
+
+- Minimal client-side JavaScript
+- Efficient API requests
+- Pagination rather than loading the entire catalog
+- Stable card dimensions
+- No unnecessary layout shifts
+- Efficient images and placeholders
+- Self-hosted fonts
+- Appropriate caching
+- No unnecessary frontend dependencies
+
+The architecture should scale from dozens to thousands of projects without requiring a redesign.
+
+## 13. Accessibility
+
+Meet WCAG 2.2 AA expectations where practical.
+
+Verify:
+
+- Keyboard navigation
+- Visible focus indicators
+- Form labels
+- Search accessibility
+- Filter controls
+- Mobile navigation
+- Breadcrumb semantics
+- Heading hierarchy
+- Color contrast
+- Meaningful empty/error states
+- Screen-reader announcements when results change
+
+Do not rely on color alone to communicate selected filters or evaluation provenance.
+
+## 14. Testing
+
+Add meaningful tests for:
+
+### Catalog
+
+- Project listing
+- Pagination
+- Sorting
+- Keyword search
+- Combined filters
+- URL query state
+- Empty results
+- API failures
+
+### Project detail
+
+- Valid published project
+- Unknown slug
+- Unpublished project
+- Missing estimates
+- Source attribution
+- Missing imagery
+- Provenance labels
+
+### Categories
+
+- Category listing
+- Valid category
+- Unknown category
+- Category pagination
+- Empty categories
+
+### SEO
+
+- Dynamic metadata
+- Canonical URLs
+- Structured data
+- SSR HTML content
+- Correct not-found HTTP behavior
+- Sitemap contents
+- Demo exclusion from production indexing
+
+Use mock data for frontend unit tests where practical.
+
+Do not require the Mac mini database for routine frontend tests.
+
+Use database-backed integration tests where appropriate and clearly document the requirements.
+
+## 15. Validation
+
+Run:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:e2e
+pnpm build
+```
+
+Report actual results.
+
+If any test requires a database connection, explain the setup.
+
+Additionally, verify SSR-generated HTML for representative routes.
+
+Test at minimum:
+
+- Homepage
+- Catalog
+- Filtered catalog
+- Published project
+- Unknown project
+- Unpublished project
+- Category directory
+- Category detail
+- Unknown category
+- Sitemap
+
+Perform visual verification on desktop and mobile.
+
+Capture screenshots for review.
+
+## 16. Explicit Scope Exclusions
+
+Do not implement:
+
+- Administrator authentication
+- Administrative dashboards
+- Editorial approval workflows
+- Content publishing APIs
+- Hermes integration
+- AI evaluation jobs
+- Automated project discovery
+- Recommendations or personalization
+- Visitor accounts
+- Cloudflare R2
+- Advertising integration
+- Affiliate marketing logic
+- Railway production deployment
+- A dedicated search service
+
+These belong to later milestones.
+
+## 17. Deliverables
+
+After implementation, provide:
+
+1. Summary of completed functionality
+2. Routes implemented
+3. Files created or modified
+4. Frontend architectural decisions
+5. SEO architecture and indexing decisions
+6. SSR verification results
+7. Desktop and mobile screenshots
+8. Test results
+9. Known limitations
+10. Instructions for local verification
+11. Any recommendations for Milestone 4
+
+Update `docs/implementation-plan.md` after successful verification.
+
+Do not mark the milestone complete until its acceptance criteria have been tested.
+
+Do not commit until I approve the result.
+
+## 18. Planning Instructions
+
+**Your immediate task is to produce an implementation plan. Do not write code yet.**
+
+The plan must identify:
+
+1. Proposed Angular route structure
+2. Components to create or extend
+3. Existing components to reuse
+4. API integration strategy
+5. Search and filtering URL strategy
+6. SSR and hydration strategy
+7. Project and category SEO approach
+8. Sitemap and robots implementation
+9. Handling of missing/unpublished records
+10. Testing and validation strategy
+11. Files expected to change
+12. Implementation sequence
+13. Risks or architectural decisions requiring approval
+
+Prefer a straightforward implementation using the existing Angular and NestJS architecture.
+
+If an important requirement is unclear, identify it rather than making a major assumption.
+
+**Stop after producing the implementation plan and wait for my approval.**
