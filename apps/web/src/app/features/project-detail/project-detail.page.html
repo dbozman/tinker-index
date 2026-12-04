@@ -1,0 +1,234 @@
+@if (notFound()) {
+<app-not-found-page
+  heading="Project not found"
+  message="This project is unavailable, unpublished, or the link may be outdated."
+  [path]="'/projects/' + currentSlug()"
+/>
+} @else if (loading()) {
+<section class="detail-skeleton container section" aria-busy="true" aria-live="polite">
+  <div class="detail-skeleton__bar"></div>
+  <div class="detail-skeleton__hero"></div>
+</section>
+} @else if (error()) {
+<section class="container section">
+  <p class="status-banner status-banner--error" role="alert">{{ error() }}</p>
+  <p class="detail-back">
+    <a class="btn btn--secondary-light" routerLink="/projects">Back to projects catalog</a>
+  </p>
+</section>
+} @else if (project(); as p) {
+<article class="detail">
+  <header class="detail-hero">
+    <div class="container">
+      <app-breadcrumbs [items]="breadcrumbs()" tone="dark" />
+
+      <div class="detail-hero__badges">
+        <a class="detail-hero__category" [routerLink]="['/categories', p.category.slug]">
+          {{ p.category.name }}
+        </a>
+        @if (p.isDemo) {
+        <span class="detail-hero__demo">Demo record</span>
+        } @if (publishedDateLabel(); as published) {
+        <span class="detail-hero__date">Published {{ published }}</span>
+        }
+      </div>
+
+      <h1>{{ p.title }}</h1>
+      <p class="detail-hero__summary">{{ p.summary }}</p>
+
+      @if (p.isDemo) {
+      <p class="detail-hero__demo-note">
+        Demonstration catalog entry with fictional attribution. Excluded from search indexing and
+        production sitemaps.
+      </p>
+      }
+    </div>
+  </header>
+
+  <div class="container section detail-content">
+    <div class="detail-main">
+      <figure class="detail-media">
+        @if (safeImageUrl(); as imageUrl) {
+        <img [src]="imageUrl" [alt]="p.title" class="detail-media__img" />
+        @if (p.mainImage.attribution || p.mainImage.license || p.mainImage.rightsHolder) {
+        <figcaption class="detail-media__caption">
+          @if (p.mainImage.attribution) {
+          <span>{{ p.mainImage.attribution }}</span>
+          } @if (p.mainImage.license) {
+          <span>License: {{ p.mainImage.license }}</span>
+          } @if (p.mainImage.rightsHolder) {
+          <span>Rights holder: {{ p.mainImage.rightsHolder }}</span>
+          }
+        </figcaption>
+        } } @else {
+        <div
+          class="detail-media__placeholder ti-category-media"
+          [attr.data-category]="p.category.slug"
+          aria-hidden="true"
+        >
+          <div class="ti-category-media__motif"></div>
+          <span class="detail-media__label">{{ p.category.name }}</span>
+        </div>
+        }
+      </figure>
+
+      <section class="detail-card" aria-labelledby="analysis-heading">
+        <p class="detail-card__eyebrow">Original analysis</p>
+        <h2 id="analysis-heading">Build overview</h2>
+        <p class="detail-card__prose">{{ p.description }}</p>
+      </section>
+
+      <section class="detail-card" aria-labelledby="estimates-heading">
+        <p class="detail-card__eyebrow">Key facts &amp; estimates</p>
+        <h2 id="estimates-heading">What to expect</h2>
+        <dl class="facts-grid">
+          <div class="fact-item">
+            <dt>Difficulty</dt>
+            <dd class="fact-item__value">{{ difficultyLabel(p) }}</dd>
+            <dd class="fact-item__provenance">
+              <app-provenance-badge [provenance]="p.difficulty.provenance" />
+            </dd>
+          </div>
+
+          <div class="fact-item">
+            <dt>Estimated cost</dt>
+            <dd class="fact-item__value">{{ costLabel(p) }}</dd>
+            <dd class="fact-item__provenance">
+              <app-provenance-badge [provenance]="p.estimatedCost.provenance" />
+            </dd>
+          </div>
+
+          <div class="fact-item">
+            <dt>Estimated time</dt>
+            <dd class="fact-item__value">{{ durationLabel(p) }}</dd>
+            <dd class="fact-item__provenance">
+              <app-provenance-badge [provenance]="p.estimatedDuration.provenance" />
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <div class="detail-columns">
+        <section class="detail-card" aria-labelledby="tools-heading">
+          <p class="detail-card__eyebrow">Shop requirements</p>
+          <h2 id="tools-heading">Tools needed</h2>
+          @if (p.tools.length === 0) {
+          <p class="detail-card__muted">No specific tools listed yet.</p>
+          } @else {
+          <ul class="detail-list">
+            @for (tool of p.tools; track tool.slug) {
+            <li>
+              <a
+                class="detail-list__link"
+                [routerLink]="['/projects']"
+                [queryParams]="{ tools: tool.slug }"
+              >
+                {{ tool.name }}
+              </a>
+              @if (tool.optional) {
+              <span class="detail-list__tag">Optional</span>
+              }
+            </li>
+            }
+          </ul>
+          }
+        </section>
+
+        <section class="detail-card" aria-labelledby="materials-heading">
+          <p class="detail-card__eyebrow">Bill of materials</p>
+          <h2 id="materials-heading">Materials</h2>
+          @if (p.materials.length === 0) {
+          <p class="detail-card__muted">No specific materials listed yet.</p>
+          } @else {
+          <ul class="detail-list">
+            @for (material of p.materials; track material.slug) {
+            <li>
+              <span>{{ material.name }}</span>
+              @if (material.quantity || material.unit) {
+              <span class="detail-list__qty">
+                {{ material.quantity ?? '' }} {{ material.unit ?? '' }}
+              </span>
+              }
+            </li>
+            }
+          </ul>
+          }
+        </section>
+      </div>
+
+      @if (p.tags.length > 0) {
+      <section class="detail-tags" aria-label="Project tags">
+        @for (tag of p.tags; track tag.slug) {
+        <a class="detail-tag" [routerLink]="['/projects']" [queryParams]="{ q: tag.name }">
+          #{{ tag.name }}
+        </a>
+        }
+      </section>
+      }
+    </div>
+
+    <aside class="detail-sidebar" aria-label="Creator attribution and instructions">
+      <div class="attribution-card">
+        <p class="attribution-card__eyebrow">Original source &amp; credit</p>
+        <h2>Follow the full build guide</h2>
+        <p class="attribution-card__copy">
+          Tinker Index summarizes project fit and estimates. Full step-by-step instructions live on
+          the original creator's publication.
+        </p>
+
+        <dl class="attribution-card__meta">
+          <div>
+            <dt>Creator</dt>
+            <dd>
+              @if (p.creator) { @if (safeCreatorUrl(); as creatorUrl) {
+              <a [href]="creatorUrl" target="_blank" rel="noopener noreferrer">
+                {{ p.creator.name }}
+              </a>
+              } @else { {{ p.creator.name }} } } @else { Original creator credited at source }
+            </dd>
+          </div>
+
+          <div>
+            <dt>Source</dt>
+            <dd>
+              @if (safeSourceSiteUrl(); as siteUrl) {
+              <a [href]="siteUrl" target="_blank" rel="noopener noreferrer">
+                {{ p.source.name }}
+              </a>
+              } @else { {{ p.source.name }} }
+            </dd>
+          </div>
+        </dl>
+
+        @if (safeSourceUrl(); as sourceUrl) {
+        <a
+          class="btn btn--primary attribution-card__cta"
+          [href]="sourceUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View original instructions
+        </a>
+        }
+      </div>
+    </aside>
+  </div>
+
+  @if (relatedProjects().length > 0) {
+  <section class="section section--muted" aria-labelledby="related-heading">
+    <div class="container">
+      <header class="section__header">
+        <p class="section__eyebrow">Keep exploring</p>
+        <h2 id="related-heading">More {{ p.category.name }} projects</h2>
+      </header>
+
+      <div class="related-grid">
+        @for (item of relatedProjects(); track item.slug) {
+        <app-project-card [project]="item" />
+        }
+      </div>
+    </div>
+  </section>
+  }
+</article>
+}

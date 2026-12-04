@@ -1,0 +1,74 @@
+@if (notFound()) {
+<app-not-found-page
+  heading="Category not found"
+  message="We could not find a craft category with that address."
+  [path]="'/categories/' + currentSlug()"
+/>
+} @else if (loading()) {
+<section class="container section" aria-busy="true" aria-live="polite">
+  <div class="cat-grid">
+    @for (n of [1, 2, 3]; track n) {
+    <div class="skeleton-card"></div>
+    }
+  </div>
+</section>
+} @else if (error()) {
+<section class="container section">
+  <p class="status-banner status-banner--error" role="alert">{{ error() }}</p>
+</section>
+} @else if (detail(); as data) {
+<section class="cat-hero" aria-labelledby="category-heading">
+  <div class="container">
+    <app-breadcrumbs [items]="breadcrumbs()" tone="dark" />
+    <p class="cat-hero__eyebrow">
+      {{ data.category.publishedProjectCount }} {{ data.category.publishedProjectCount === 1 ?
+      'published project' : 'published projects' }}
+    </p>
+    <h1 id="category-heading">{{ data.category.name }}</h1>
+    <p class="cat-hero__lede">
+      {{ data.category.description || 'Explore published builds in this craft area.' }}
+    </p>
+    <div class="cat-hero__actions">
+      <a
+        class="btn btn--primary"
+        routerLink="/projects"
+        [queryParams]="{ category: data.category.slug }"
+      >
+        Filter {{ data.category.name }} by tools &amp; budget
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-label="Category projects">
+  <div class="container">
+    @if (data.projects.data.length === 0) {
+    <div class="status-banner">
+      No published projects are listed in {{ data.category.name }} yet.
+    </div>
+    } @else {
+    <div class="cat-grid">
+      @for (project of data.projects.data; track project.slug) {
+      <app-project-card [project]="project" />
+      }
+    </div>
+
+    <app-pagination [meta]="data.projects.meta" (pageChange)="onPageChange($event)" />
+    }
+  </div>
+</section>
+
+@if (otherCategories().length > 0) {
+<section class="section section--muted" aria-labelledby="other-categories-heading">
+  <div class="container">
+    <h2 id="other-categories-heading" class="other-heading">Explore other categories</h2>
+    <div class="other-chips">
+      @for (cat of otherCategories(); track cat.slug) {
+      <a class="other-chip" [routerLink]="['/categories', cat.slug]">
+        {{ cat.name }} ({{ cat.publishedProjectCount }})
+      </a>
+      }
+    </div>
+  </div>
+</section>
+} }

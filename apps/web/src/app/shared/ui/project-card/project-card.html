@@ -1,32 +1,31 @@
 <article class="project-card">
-  <div class="project-card__media" [attr.data-category]="project().category.slug" aria-hidden="true">
-    <div class="project-card__motif"></div>
+  <div
+    class="project-card__media ti-category-media"
+    [attr.data-category]="project().category.slug"
+    aria-hidden="true"
+  >
+    <div class="ti-category-media__motif"></div>
   </div>
 
   <div class="project-card__body">
     <div class="project-card__meta">
       <span class="project-card__category">{{ project().category.name }}</span>
       @if (project().isDemo) {
-        <span class="project-card__demo">Demo</span>
+      <span class="project-card__demo">Demo</span>
       }
     </div>
 
-    <h3 class="project-card__title">{{ project().title }}</h3>
+    <h3 class="project-card__title">
+      <a class="project-card__link" [routerLink]="['/projects', project().slug]">
+        {{ project().title }}
+      </a>
+    </h3>
     <p class="project-card__summary">{{ project().summary }}</p>
 
-    <dl class="project-card__facts">
-      <div>
-        <dt>Difficulty</dt>
-        <dd>{{ difficultyLabel() }}</dd>
-      </div>
-      <div>
-        <dt>Est. cost</dt>
-        <dd>{{ costLabel() }}</dd>
-      </div>
-      <div>
-        <dt>Build time</dt>
-        <dd>{{ durationLabel() }}</dd>
-      </div>
-    </dl>
+    <ul class="project-card__chips" aria-label="Project estimates">
+      <li>{{ difficultyLabel() }}</li>
+      <li>{{ costLabel() }}</li>
+      <li>{{ durationLabel() }}</li>
+    </ul>
   </div>
 </article>

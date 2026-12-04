@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { CategorySummary, PaginatedResponse, ProjectListItem } from '@tinker-index/contracts';
+import type { CategoryDetailResponse, CategorySummary } from '@tinker-index/contracts';
 import { PublicationStatus } from '../generated/prisma/client';
 import { buildPaginationMeta, resolvePagination } from '../common/pagination';
 import { PrismaService } from '../prisma/prisma.service';
@@ -37,7 +37,7 @@ export class CategoriesService {
   async getCategoryWithProjects(
     slug: string,
     query: PaginationQueryDto,
-  ): Promise<{ category: CategorySummary; projects: PaginatedResponse<ProjectListItem> }> {
+  ): Promise<CategoryDetailResponse> {
     const category = await this.prisma.prisma.category.findUnique({
       where: { slug },
     });

@@ -1,14 +1,12 @@
 import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { ProjectListItem } from '@tinker-index/contracts';
 
-import {
-  formatCostCents,
-  formatDifficulty,
-  formatDurationMinutes,
-} from '../../../core/formatters';
+import { formatCostCents, formatDifficulty, formatDurationMinutes } from '../../../core/formatters';
 
 @Component({
   selector: 'app-project-card',
+  imports: [RouterLink],
   templateUrl: './project-card.html',
   styleUrl: './project-card.scss',
 })

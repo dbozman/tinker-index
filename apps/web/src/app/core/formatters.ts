@@ -1,4 +1,4 @@
-import type { Difficulty } from '@tinker-index/contracts';
+import type { Difficulty, ProjectSort, Provenance } from '@tinker-index/contracts';
 
 const difficultyLabels: Record<Difficulty, string> = {
   BEGINNER: 'Beginner',
@@ -7,19 +7,39 @@ const difficultyLabels: Record<Difficulty, string> = {
   EXPERT: 'Expert',
 };
 
+const provenanceLabels: Record<Provenance, string> = {
+  SOURCE_VERIFIED: 'Source verified',
+  AI_ESTIMATED: 'AI estimated',
+  UNKNOWN: 'Unknown provenance',
+};
+
+const sortLabels: Record<ProjectSort, string> = {
+  publishedAt_desc: 'Newest published',
+  title_asc: 'Title (A–Z)',
+  estimatedCost_asc: 'Lowest estimated cost',
+  estimatedCost_desc: 'Highest estimated cost',
+  estimatedMinutes_asc: 'Shortest build time',
+  estimatedMinutes_desc: 'Longest build time',
+};
+
 export function formatDifficulty(value: Difficulty | null | undefined): string {
   if (!value) {
-    return 'Unspecified';
+    return 'Not estimated';
   }
   return difficultyLabels[value];
 }
 
-export function formatCostCents(
-  amountCents: number | null | undefined,
-  currency = 'USD',
-): string {
+export function formatProvenanceLabel(provenance: Provenance): string {
+  return provenanceLabels[provenance];
+}
+
+export function formatSortLabel(sort: ProjectSort): string {
+  return sortLabels[sort];
+}
+
+export function formatCostCents(amountCents: number | null | undefined, currency = 'USD'): string {
   if (amountCents === null || amountCents === undefined) {
-    return 'Cost TBD';
+    return 'Not estimated';
   }
 
   try {
@@ -35,7 +55,7 @@ export function formatCostCents(
 
 export function formatDurationMinutes(minutes: number | null | undefined): string {
   if (minutes === null || minutes === undefined) {
-    return 'Time TBD';
+    return 'Not estimated';
   }
 
   if (minutes < 60) {
@@ -49,4 +69,36 @@ export function formatDurationMinutes(minutes: number | null | undefined): strin
   }
 
   return `${hours}h ${remainder}m`;
+}
+
+export function formatPublishedDate(iso: string | null | undefined): string | null {
+  if (!iso) {
+    return null;
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+export function sanitizeHttpUrl(rawUrl: string | null | undefined): string | null {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) {
+    return null;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
